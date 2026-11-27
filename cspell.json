@@ -1,0 +1,26 @@
+{
+  "version": "0.2",
+  "language": "en,de",
+  "words": [
+    "testorchestra",
+    "supabase",
+    "playwright",
+    "vitest",
+    "querybuilder",
+    "saucedemo",
+    "maunnztiger",
+    "tsconfig",
+    "tsbuildinfo",
+    "dotenv",
+    "xray",
+    "github",
+    "confluence"
+  ],
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/reports/**",
+    "**/package-lock.json"
+  ]
+}

@@ -1,6 +1,5 @@
 import { GEGEBEN, WENN, DANN, UND } from "./utils/stepApi";
 import { CustomWorld } from "../world/customworld";
-import { expect } from "playwright/test";
 
 GEGEBEN("der Nutzer öffnet die Startseite Saucedemo", async function (this: CustomWorld) {
   await this.pm.navigateTo().sauceLabsStartPage();

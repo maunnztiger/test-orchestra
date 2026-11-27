@@ -5,6 +5,9 @@ import prettierPlugin from "eslint-plugin-prettier";
 
 export default [
   {
+    ignores: ["**/node_modules/**", "**/dist/**"]
+  },
+  {
     files: ["**/*.ts"],
     languageOptions: {
       parser: tsParser
@@ -20,8 +23,5 @@ export default [
       "@typescript-eslint/no-unused-vars": "warn"
     }
   },
-  prettier,
-  {
-    ignores: ["node_modules/**", "dist/**"]
-  }
+  prettier
 ];
