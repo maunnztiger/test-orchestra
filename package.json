@@ -6,7 +6,6 @@
   "workspaces": [
     "apps/*",
     "packages/*",
-    "dashboard/api",
     "dashboard/web"
   ],
   "scripts": {
@@ -22,7 +21,7 @@
     "sync:confluence": "ts-node -r tsconfig-paths/register scripts/syncMarkdownToConfluence.ts",
     "generate-steps": "ts-node --project apps/execution-engine/tsconfig.json -r tsconfig-paths/register apps/execution-engine/src/generator/generateSteps.ts",
     "build:database": "npm run build --workspace=@testorchestra/database",
-    "dev:dashboard": "npm run build:database && concurrently -k -n API,WEB -c cyan,green \"npm run dev --prefix dashboard/api\" \"npm start --prefix dashboard/web\"",
+    "dev:dashboard": "npm run build:database && concurrently -k -n API,WEB -c cyan,green \"npm run dev --workspace=@testorchestra/dashboard-api\" \"npm start --prefix dashboard/web\"",
     "pretests": "npm run build:database",
     "prebuild": "npm run build:database"
   },
