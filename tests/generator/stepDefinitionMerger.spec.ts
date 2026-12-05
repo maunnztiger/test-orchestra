@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { findMissingStepDefinitions } from "../../src/generator/stepDefinitionMerger";
+import { findMissingStepDefinitions } from "../../apps/execution-engine/src/generator/stepDefinitionMerger";
 
-import type { GeneratedStepDefinition } from "../../src/generator/stepDefinitionAnalyzer";
+import type { GeneratedStepDefinition } from "../../apps/execution-engine/src/generator/stepDefinitionAnalyzer";
 
 describe("StepDefinitionMerger", () => {
   it("erkennt bereits vorhandene Step Definitions", () => {

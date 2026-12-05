@@ -5,7 +5,7 @@ import path from "path";
  * Lädt rekursiv alle *.steps.ts (oder *.ts) Dateien
  * damit StepRegistry.register() ausgeführt wird
  */
-export async function loadStepDefinitions(stepsDir = path.resolve(process.cwd(), "src/steps")) {
+export async function loadStepDefinitions(stepsDir = path.resolve(__dirname, "../steps")) {
   if (!fs.existsSync(stepsDir)) {
     console.warn(`⚠️ Steps-Verzeichnis nicht gefunden: ${stepsDir}`);
     return;

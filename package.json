@@ -4,22 +4,23 @@
   "type": "commonjs",
   "private": true,
   "workspaces": [
+    "apps/*",
     "packages/*",
     "dashboard/api",
     "dashboard/web"
   ],
   "scripts": {
-    "testorchestra": "ts-node -r tsconfig-paths/register src/index.ts",
-    "build": "tsc",
+    "testorchestra": "ts-node --project apps/execution-engine/tsconfig.json -r tsconfig-paths/register apps/execution-engine/src/index.ts",
+    "build": "npm run build --workspace=@testorchestra/execution-engine",
     "tests": "vitest run --configLoader runner --reporter=verbose",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "run": "ts-node -r tsconfig-paths/register src/index.ts run scenarios/",
-    "login": "ts-node -r tsconfig-paths/register src/index.ts run scenarios/ --tags Login",
-    "filters": "ts-node -r tsconfig-paths/register src/index.ts run scenarios/ --tags Filters",
+    "run": "ts-node --project apps/execution-engine/tsconfig.json -r tsconfig-paths/register apps/execution-engine/src/index.ts run scenarios/",
+    "login": "ts-node --project apps/execution-engine/tsconfig.json -r tsconfig-paths/register apps/execution-engine/src/index.ts run scenarios/ --tags Login",
+    "filters": "ts-node --project apps/execution-engine/tsconfig.json -r tsconfig-paths/register apps/execution-engine/src/index.ts run scenarios/ --tags Filters",
     "sync:confluence": "ts-node -r tsconfig-paths/register scripts/syncMarkdownToConfluence.ts",
-    "generate-steps": "ts-node -r tsconfig-paths/register src/generator/generateSteps.ts",
+    "generate-steps": "ts-node --project apps/execution-engine/tsconfig.json -r tsconfig-paths/register apps/execution-engine/src/generator/generateSteps.ts",
     "build:database": "npm run build --workspace=@testorchestra/database",
     "dev:dashboard": "npm run build:database && concurrently -k -n API,WEB -c cyan,green \"npm run dev --prefix dashboard/api\" \"npm start --prefix dashboard/web\"",
     "pretests": "npm run build:database",
@@ -45,11 +46,8 @@
     "vitest": "^4.1.4"
   },
   "dependencies": {
-    "commander": "^14.0.3",
     "dotenv": "^17.4.2",
-    "js-yaml": "^4.1.0",
     "marked": "^18.0.5",
-    "pg": "^8.20.0",
     "uuid": "^13.0.0",
     "yaml": "^2.8.1"
   },

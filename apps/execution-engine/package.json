@@ -1,0 +1,27 @@
+{
+  "name": "@testorchestra/execution-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "TestOrchestra BDD execution engine",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@playwright/test": "^1.61.1",
+    "@testorchestra/database": "1.0.0",
+    "commander": "^14.0.3",
+    "dotenv": "^17.4.2",
+    "js-yaml": "^4.1.0",
+    "pg": "^8.20.0"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.19.1",
+    "@types/pg": "^8.18.0",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5.9.3"
+  }
+}
