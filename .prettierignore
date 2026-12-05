@@ -1,0 +1,14 @@
+# Dependencies
+**/node_modules/**
+
+# Build artifacts
+**/dist/**
+
+# Angular cache
+**/.angular/**
+
+# Generated test artifacts
+**/coverage/**
+**/reports/**
+**/test-results/**
+**/playwright-report/**

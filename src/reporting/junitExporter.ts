@@ -1,6 +1,6 @@
 import * as fs from "fs";
 import * as path from "path";
-import { TestRun, StepResult, ScenarioResult } from "./domain";
+import { TestRun, ScenarioResult } from "./domain";
 import { ReportExporter } from "./exporter";
 
 type FlattenedScenario = ScenarioResult & {
