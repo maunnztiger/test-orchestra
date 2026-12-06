@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { PostgresExporter } from "../src/reporting/postgresExporter";
-import type { TestRun } from "../src/reporting/domain";
+import { PostgresExporter } from "../apps/execution-engine/src/reporting/postgresExporter";
+import type { TestRun } from "../apps/execution-engine/src/reporting/domain";
 
 function createMockClient() {
   return {

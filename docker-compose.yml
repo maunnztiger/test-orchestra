@@ -1,4 +1,16 @@
 services:
+  dashboard:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/dashboard.Dockerfile
+    image: testorchestra-dashboard:local
+    ports:
+      - "127.0.0.1:8080:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_URL: "${DB_URL}"
+    restart: unless-stopped
   postgres:
     image: postgres:16
     ports:
@@ -10,7 +22,7 @@ services:
       - POSTGRES_DB=testorchestra_results
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./db/startup.sql:/docker-entrypoint-initdb.d/startup.sql
+      - ./infrastructure/database/startup.sql:/docker-entrypoint-initdb.d/startup.sql
 
   grafana:
     image: grafana/grafana:10.4.2

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { analyzeScenario } from "../../src/generator/stepDefinitionAnalyzer";
+import { analyzeScenario } from "../../apps/execution-engine/src/generator/stepDefinitionAnalyzer";
 
-import type { ParsedScenario } from "../../src/core/markdownparser";
+import type { ParsedScenario } from "../../apps/execution-engine/src/core/markdownparser";
 
 describe("StepDefinitionAnalyzer", () => {
   it("erzeugt einen Step ohne Parameter", () => {

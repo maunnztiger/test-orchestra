@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { StepRegistry } from "../src/core/stepregistry";
-import { CustomWorld } from "../src/world/customworld";
+import { StepRegistry } from "../apps/execution-engine/src/core/stepregistry";
+import { CustomWorld } from "../apps/execution-engine/src/world/customworld";
 import { beforeEach } from "vitest";
-import { Table } from "../src/core/table";
+import { Table } from "../apps/execution-engine/src/core/table";
 
 beforeEach(() => {
   StepRegistry.reset();

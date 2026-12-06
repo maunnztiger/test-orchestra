@@ -30,7 +30,7 @@ const scenarioName = path.basename(scenarioFile, path.extname(scenarioFile));
 // WICHTIG:
 // Wir vergleichen jetzt mit der ECHTEN Step-Datei,
 // schreiben aber NICHT hinein.
-const stepFile = path.join("src", "steps", `${scenarioName}.steps.ts`);
+const stepFile = path.resolve(__dirname, "../steps", `${scenarioName}.steps.ts`);
 
 console.log(`📄 Szenario: ${scenarioFile}`);
 
