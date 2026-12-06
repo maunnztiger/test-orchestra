@@ -1,0 +1,14 @@
+.git
+.github
+**/node_modules
+**/dist
+**/.angular
+**/.env
+**/.env.*
+**/.npmrc
+**/coverage
+**/reports
+**/test-results
+**/playwright-report
+**/*.log
+.vscode
