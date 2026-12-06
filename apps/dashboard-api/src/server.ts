@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import path from "node:path";
 import { runsRouter } from "./routes/runs.routes";
+import { executionsRouter } from "./routes/executions.routes";
 
 const app = express();
 const PORT = Number(process.env.PORT ?? 3000);
@@ -22,6 +23,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/runs", runsRouter);
+app.use("/api/executions", executionsRouter);
 
 // Serve Angular frontend in production mode
 if (process.env.NODE_ENV === "production") {

@@ -9,6 +9,7 @@ COPY apps/execution-engine/package.json apps/execution-engine/
 COPY apps/dashboard-api/package.json apps/dashboard-api/
 COPY apps/dashboard-web/package.json apps/dashboard-web/
 COPY packages/database/package.json packages/database/
+COPY apps/execution-worker/package.json apps/execution-worker/
 
 # Install dependencies
 RUN npm ci
@@ -38,6 +39,7 @@ COPY apps/execution-engine/package.json apps/execution-engine/
 COPY apps/dashboard-api/package.json apps/dashboard-api/
 COPY apps/dashboard-web/package.json apps/dashboard-web/
 COPY packages/database/package.json packages/database/
+COPY apps/execution-worker/package.json apps/execution-worker/
 
 # Install production dependencies
 RUN npm ci --omit=dev \

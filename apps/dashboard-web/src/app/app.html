@@ -7,6 +7,41 @@
   <section class="content">
     <h2>Testläufe</h2>
 
+    <!-- Execution status panel -->
+    @if (executionPending() || activeExecution() || executionError()) {
+      <div class="execution-panel" aria-live="polite">
+        @if (activeExecution(); as execution) {
+          <div class="execution-info">
+            <strong>Execution: {{ execution.feature }}</strong>
+
+            <span
+              class="status"
+              [class.running]="execution.status === 'running'"
+              [class.queued]="execution.status === 'queued'"
+              [class.passed]="execution.result === 'passed'"
+              [class.failed]="
+                execution.result === 'failed' ||
+                execution.status === 'error'
+              "
+            >
+              {{ execution.result ?? execution.status }}
+            </span>
+          </div>
+        } @else if (executionPending()) {
+          <p>Testausführung wird gestartet...</p>
+        }
+
+        @if (executionPending()) {
+          <div class="execution-progress"></div>
+        }
+
+        @if (executionError()) {
+          <p class="error">{{ executionError() }}</p>
+        }
+      </div>
+    }
+
+    <!-- Test run table -->
     @if (loading()) {
       <p>Lade Testergebnisse...</p>
     } @else if (error()) {
@@ -25,16 +60,23 @@
               <th>Status</th>
               <th>Steps</th>
               <th>Laufzeit</th>
+              <th>Aktionen</th>
             </tr>
           </thead>
 
           <tbody>
-            @for (run of runs(); track run.id) {
+            @for (run of runs(); track $index; let i = $index) {
               <tr>
                 <td>#{{ run.id }}</td>
-                <td>{{ run.started_at | date: 'dd.MM.yyyy HH:mm' }}</td>
+
+                <td>
+                  {{ run.started_at | date: 'dd.MM.yyyy HH:mm' }}
+                </td>
+
                 <td>{{ run.feature }}</td>
+
                 <td>{{ run.scenario }}</td>
+
                 <td>
                   <span
                     class="status"
@@ -44,8 +86,38 @@
                     {{ run.status }}
                   </span>
                 </td>
+
                 <td>{{ run.step_count }}</td>
-                <td>{{ run.duration_ms / 1000 | number: '1.2-2' }} s</td>
+
+                <td>
+                  {{ run.duration_ms / 1000 | number: '1.2-2' }} s
+                </td>
+
+                <!-- Test run actions -->
+                <td class="actions-cell">
+                  <button
+                    type="button"
+                    class="menu-trigger"
+                    aria-label="Testlauf-Aktionen"
+                    [attr.aria-expanded]="openMenu() === i"
+                    [disabled]="executionPending()"
+                    (click)="toggleMenu(i)"
+                  >
+                    &#8942;
+                  </button>
+
+                  @if (openMenu() === i) {
+                    <div class="action-menu">
+                      <button
+                        type="button"
+                        [disabled]="executionPending()"
+                        (click)="runAgain(run)"
+                      >
+                        &#9654; Run again
+                      </button>
+                    </div>
+                  }
+                </td>
               </tr>
             }
           </tbody>

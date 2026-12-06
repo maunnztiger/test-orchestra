@@ -1,7 +1,7 @@
 :host {
   display: block;
   min-height: 100vh;
-  background: #0f172a;
+  background: #dadee5;
   color: #e2e8f0;
   font-family: Arial, sans-serif;
 }
@@ -27,7 +27,7 @@ header {
 }
 
 .content {
-  background: #1e293b;
+  background: #93a2ba;
   padding: 24px;
   border-radius: 12px;
 
@@ -50,7 +50,7 @@ table {
 th,
 td {
   padding: 14px;
-  border-bottom: 1px solid #334155;
+  border-bottom: 1px solid #7a92b4;
 }
 
 th {
@@ -59,7 +59,7 @@ th {
 }
 
 tbody tr:hover {
-  background: #334155;
+  background: #5a6069;
 }
 
 .status {

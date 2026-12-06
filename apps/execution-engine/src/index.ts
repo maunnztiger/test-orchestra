@@ -28,7 +28,9 @@ async function main() {
         includeTags,
         excludeTags
       });
-      if (!run) return;
+      if (!run || !run.features.some(feature => feature.scenarios.length > 0)) {
+        throw new Error("No matching scenarios found");
+      }
 
       const exporter = createExporter(options.report, { dbURL: process.env.DB_URL });
       await exporter.export(run);
@@ -53,4 +55,7 @@ async function main() {
     });
   await program.parseAsync(process.argv);
 }
-main();
+main().catch(error => {
+  console.error("EXECUTION ERROR:", error);
+  process.exitCode = 2;
+});

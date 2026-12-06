@@ -22,6 +22,8 @@
     "build:database": "npm run build --workspace=@testorchestra/database",
     "start:dashboard": "docker compose up --build -d dashboard",
     "stop:dashboard": "docker compose stop dashboard",
+    "start:execution-worker": "docker compose up --build -d execution-worker",
+    "stop:execution-worker": "docker compose stop execution-worker",
     "dev:dashboard": "npm run build:database && concurrently -k -n API,WEB -c cyan,green \"npm run dev --workspace=@testorchestra/dashboard-api\" \"npm start --workspace=@testorchestra/dashboard-web\"",
     "pretests": "npm run build:database",
     "prebuild": "npm run build:database"
