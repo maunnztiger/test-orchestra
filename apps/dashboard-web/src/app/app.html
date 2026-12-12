@@ -19,10 +19,7 @@
               [class.running]="execution.status === 'running'"
               [class.queued]="execution.status === 'queued'"
               [class.passed]="execution.result === 'passed'"
-              [class.failed]="
-                execution.result === 'failed' ||
-                execution.status === 'error'
-              "
+              [class.failed]="execution.result === 'failed' || execution.status === 'error'"
             >
               {{ execution.result ?? execution.status }}
             </span>
@@ -89,9 +86,7 @@
 
                 <td>{{ run.step_count }}</td>
 
-                <td>
-                  {{ run.duration_ms / 1000 | number: '1.2-2' }} s
-                </td>
+                <td>{{ run.duration_ms / 1000 | number: '1.2-2' }} s</td>
 
                 <!-- Test run actions -->
                 <td class="actions-cell">
@@ -108,11 +103,7 @@
 
                   @if (openMenu() === i) {
                     <div class="action-menu">
-                      <button
-                        type="button"
-                        [disabled]="executionPending()"
-                        (click)="runAgain(run)"
-                      >
+                      <button type="button" [disabled]="executionPending()" (click)="runAgain(run)">
                         &#9654; Run again
                       </button>
                     </div>

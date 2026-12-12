@@ -1,7 +1,15 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { createInterface } from "node:readline";
 import path from "node:path";
+
 import { Execution } from "../models/execution.model";
+
+import {
+  parseExecutionResult,
+  validateExecutionResult,
+  type EngineExecutionResult
+} from "../utils/execution-result.parser";
 
 const PROJECT_ROOT = path.resolve(__dirname, "../../../..");
 
@@ -78,15 +86,11 @@ export class ExecutionService {
         throw new Error("Unknown feature");
       }
 
-      const exitCode = await this.runProcess(scenarioPath);
+      const result = await this.runProcess(scenarioPath);
 
-      if (exitCode === 0 || exitCode === 1) {
-        execution.status = "completed";
-        execution.result = exitCode === 0 ? "passed" : "failed";
-      } else {
-        execution.status = "error";
-        execution.error = `Engine exited with code ${exitCode}`;
-      }
+      execution.status = "completed";
+      execution.result = result.result;
+      execution.runId = result.runId;
     } catch (error) {
       execution.status = "error";
       execution.error = error instanceof Error ? error.message : "Unknown execution error";
@@ -95,7 +99,7 @@ export class ExecutionService {
     }
   }
 
-  private runProcess(scenarioPath: string): Promise<number> {
+  private runProcess(scenarioPath: string): Promise<EngineExecutionResult> {
     return new Promise((resolve, reject) => {
       const child = spawn(
         "npm",
@@ -107,19 +111,68 @@ export class ExecutionService {
             ...process.env,
             CI: "true"
           },
-          stdio: ["ignore", "inherit", "inherit"]
+          stdio: ["ignore", "pipe", "inherit"]
         }
       );
 
-      child.once("error", reject);
+      let executionResult: EngineExecutionResult | undefined;
+      let parsingError: Error | undefined;
+
+      const stdout = createInterface({
+        input: child.stdout,
+        crlfDelay: Infinity
+      });
+
+      stdout.on("line", line => {
+        console.log(line);
+
+        if (parsingError) return;
+
+        try {
+          const result = parseExecutionResult(line);
+
+          if (!result) return;
+
+          if (executionResult) {
+            throw new Error("Engine returned multiple execution results");
+          }
+
+          executionResult = result;
+        } catch (error) {
+          parsingError =
+            error instanceof Error ? error : new Error("Unknown execution result parsing error");
+        }
+      });
+
+      child.stdout.on("error", error => {
+        parsingError ??= error;
+      });
+
+      child.once("error", error => {
+        stdout.close();
+        reject(error);
+      });
 
       child.once("close", (code, signal) => {
+        stdout.close();
+
         if (code === null) {
           reject(new Error(`Engine terminated by signal ${signal}`));
           return;
         }
 
-        resolve(code);
+        if (parsingError) {
+          reject(parsingError);
+          return;
+        }
+
+        try {
+          const result = validateExecutionResult(code, executionResult);
+
+          resolve(result);
+        } catch (error) {
+          reject(error);
+        }
       });
     });
   }

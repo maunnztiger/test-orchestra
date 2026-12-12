@@ -1,4 +1,3 @@
-// src/db/services/testRunService.ts
 import { QueryBuilder } from "@testorchestra/database";
 import { Client } from "pg";
 import { TestRun } from "../../reporting/domain";
@@ -22,7 +21,7 @@ export class TestRunService {
     this.steps = new StepRepository(client, db);
   }
 
-  async save(run: TestRun): Promise<void> {
+  async save(run: TestRun): Promise<number> {
     const runId = await this.runs.createRun(run);
 
     for (const feature of run.features) {
@@ -34,5 +33,7 @@ export class TestRunService {
         await this.steps.insertBulk(scenarioId, scenario.steps);
       }
     }
+
+    return runId;
   }
 }
