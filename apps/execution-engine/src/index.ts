@@ -28,13 +28,33 @@ async function main() {
         includeTags,
         excludeTags
       });
-      if (!run) return;
+      if (!run || !run.features.some(feature => feature.scenarios.length > 0)) {
+        throw new Error("No matching scenarios found");
+      }
 
-      const exporter = createExporter(options.report, { dbURL: process.env.DB_URL });
-      await exporter.export(run);
+      const exporter = createExporter(options.report, {
+        dbURL: process.env.DB_URL
+      });
+
+      const exportResult = await exporter.export(run);
 
       const hasFailed = printRunSummary(run);
-      process.exit(hasFailed ? 1 : 0);
+
+      if (options.report === "db") {
+        if (!exportResult?.runId) {
+          throw new Error("Database exporter did not return a run ID");
+        }
+
+        const executionResult = {
+          status: "completed",
+          result: hasFailed ? "failed" : "passed",
+          runId: exportResult.runId
+        };
+
+        console.log(`TESTORCHESTRA_RESULT=${JSON.stringify(executionResult)}`);
+      }
+
+      process.exitCode = hasFailed ? 1 : 0;
     });
   program
     .command("detect-flaky")
@@ -53,4 +73,7 @@ async function main() {
     });
   await program.parseAsync(process.argv);
 }
-main();
+main().catch(error => {
+  console.error("EXECUTION ERROR:", error);
+  process.exitCode = 2;
+});

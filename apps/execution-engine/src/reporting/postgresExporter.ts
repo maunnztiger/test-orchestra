@@ -1,5 +1,5 @@
 import { Client } from "pg";
-import { ReportExporter } from "./exporter";
+import { ReportExporter, ExportResult } from "./exporter";
 import { TestRun } from "./domain";
 import { TestRunService } from "../db/services/testRunService";
 
@@ -10,23 +10,27 @@ export class PostgresExporter implements ReportExporter {
     this.service = new TestRunService(client);
   }
 
-  async export(run: TestRun) {
-    await this.client.connect(); // 🔥 DAS FEHLT
+  async export(run: TestRun): Promise<ExportResult> {
+    await this.client.connect();
 
     try {
       await this.client.query("BEGIN");
 
-      await this.service.save(run);
+      const runId = await this.service.save(run);
 
       await this.client.query("COMMIT");
 
       console.log("📄 Report written to `testorchestra_results`-database");
+
+      return {
+        runId: String(runId)
+      };
     } catch (err) {
       await this.client.query("ROLLBACK");
-      console.error("EXPORT ERROR:", err); // 👈 WICHTIG fürs Debugging
+      console.error("EXPORT ERROR:", err);
       throw err;
     } finally {
-      await this.client.end(); // 🔥 sauber schließen
+      await this.client.end();
     }
   }
 }

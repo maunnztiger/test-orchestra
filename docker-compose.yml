@@ -10,6 +10,7 @@ services:
       NODE_ENV: production
       PORT: 3000
       DB_URL: "${DB_URL}"
+      EXECUTION_WORKER_URL: "http://execution-worker:3001"
     restart: unless-stopped
   postgres:
     image: postgres:16
@@ -30,6 +31,21 @@ services:
       - "3000:3000"
     depends_on:
       - postgres
-
+  execution-worker:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/execution-worker.Dockerfile
+    image: testorchestra-execution-worker:local
+    environment:
+      CI: "true"
+      WORKER_HOST: "0.0.0.0"
+      WORKER_PORT: "3001"
+      DB_URL: "${DB_URL}"
+      APP_URL: "${APP_URL}"
+      USER_NAME: "${USER_NAME}"
+      USER_PASSWD: "${USER_PASSWD}"
+    init: true
+    shm_size: "1gb"
+    restart: unless-stopped
 volumes:
   postgres_data:
