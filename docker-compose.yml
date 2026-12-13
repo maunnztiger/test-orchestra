@@ -12,6 +12,7 @@ services:
       DB_URL: "${DB_URL}"
       EXECUTION_WORKER_URL: "http://execution-worker:3001"
     restart: unless-stopped
+
   postgres:
     image: postgres:16
     ports:
@@ -31,6 +32,7 @@ services:
       - "3000:3000"
     depends_on:
       - postgres
+
   execution-worker:
     build:
       context: .
@@ -44,8 +46,12 @@ services:
       APP_URL: "${APP_URL}"
       USER_NAME: "${USER_NAME}"
       USER_PASSWD: "${USER_PASSWD}"
+      EXECUTION_TIMEOUT_MS: "${EXECUTION_TIMEOUT_MS:-300000}"
+      EXECUTION_KILL_GRACE_MS: "${EXECUTION_KILL_GRACE_MS:-5000}"
+      EXECUTION_PROCESS_VERIFICATION: "true"
     init: true
     shm_size: "1gb"
     restart: unless-stopped
+
 volumes:
   postgres_data:

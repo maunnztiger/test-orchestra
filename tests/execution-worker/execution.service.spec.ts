@@ -5,7 +5,7 @@ import { ExecutionService } from "../../apps/execution-worker/src/services/execu
 import type { ProcessRunner } from "../../apps/execution-worker/src/process/engine-process.runner";
 
 import type { EngineExecutionResult } from "../../apps/execution-worker/src/utils/execution-result.parser";
-
+import { ProcessCleanupError } from "../../apps/execution-worker/src/process/process-cleanup.error";
 function createDeferred<T>() {
   let resolve!: (value: T) => void;
   let reject!: (reason?: unknown) => void;
@@ -267,5 +267,130 @@ describe("ExecutionService", () => {
     await vi.waitFor(() => {
       expect(service.getExecution(execution.id)?.status).toBe("completed");
     });
+  });
+});
+
+describe("ExecutionService - Queue Blocking", () => {
+  it("should not block the queue initially", () => {
+    const { service } = createTestService();
+
+    expect(service.isBlocked()).toBe(false);
+  });
+
+  it("should block the queue after a process cleanup failure", async () => {
+    const { service, run } = createTestService();
+
+    const deferred = createDeferred<EngineExecutionResult>();
+
+    run.mockReturnValueOnce(deferred.promise);
+
+    const execution = service.createExecution("login");
+
+    deferred.reject(new ProcessCleanupError("Engine process group cleanup failed"));
+
+    await vi.waitFor(() => {
+      expect(service.isBlocked()).toBe(true);
+    });
+
+    expect(service.getExecution(execution.id)).toMatchObject({
+      status: "error",
+      error: "Engine process group cleanup failed",
+      finishedAt: expect.any(String)
+    });
+  });
+
+  it("should cancel all queued executions after a cleanup failure", async () => {
+    const { service, run } = createTestService();
+
+    const deferred = createDeferred<EngineExecutionResult>();
+
+    run.mockReturnValueOnce(deferred.promise);
+
+    const first = service.createExecution("login");
+    const second = service.createExecution("filters");
+    const third = service.createExecution("order");
+
+    expect(service.getExecution(first.id)?.status).toBe("running");
+    expect(service.getExecution(second.id)?.status).toBe("queued");
+    expect(service.getExecution(third.id)?.status).toBe("queued");
+
+    deferred.reject(new ProcessCleanupError("Engine process group cleanup failed"));
+
+    await vi.waitFor(() => {
+      expect(service.isBlocked()).toBe(true);
+    });
+
+    for (const execution of [second, third]) {
+      const cancelled = service.getExecution(execution.id);
+
+      expect(cancelled).toMatchObject({
+        status: "error",
+        error: "Execution cancelled due to failed process cleanup",
+        finishedAt: expect.any(String)
+      });
+
+      expect(cancelled?.startedAt).toBeUndefined();
+    }
+
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it("should reject new executions when the queue is blocked", async () => {
+    const { service, run } = createTestService();
+
+    run.mockRejectedValueOnce(new ProcessCleanupError("Engine process group cleanup failed"));
+
+    service.createExecution("login");
+
+    await vi.waitFor(() => {
+      expect(service.isBlocked()).toBe(true);
+    });
+
+    expect(() => service.createExecution("filters")).toThrow(
+      "Execution queue is blocked due to failed process cleanup"
+    );
+
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it("should block the queue after an execution timeout", async () => {
+    const { service, run } = createTestService();
+
+    const timeoutMessage = "Execution timed out; complete process cleanup cannot be guaranteed";
+
+    run.mockRejectedValueOnce(
+      new ProcessCleanupError(timeoutMessage, new Error("Execution timed out after 300000 ms"))
+    );
+
+    const first = service.createExecution("login");
+    const second = service.createExecution("filters");
+
+    expect(first.status).toBe("running");
+    expect(second.status).toBe("queued");
+
+    await vi.waitFor(() => {
+      expect(service.isBlocked()).toBe(true);
+    });
+
+    expect(service.getExecution(first.id)).toMatchObject({
+      status: "error",
+      error: timeoutMessage,
+      startedAt: expect.any(String),
+      finishedAt: expect.any(String)
+    });
+
+    expect(service.getExecution(second.id)).toMatchObject({
+      status: "error",
+      error: "Execution cancelled due to failed process cleanup",
+      finishedAt: expect.any(String)
+    });
+
+    expect(service.getExecution(second.id)?.startedAt).toBeUndefined();
+
+    expect(() => service.createExecution("order")).toThrow(
+      "Execution queue is blocked due to failed process cleanup"
+    );
+
+    expect(run).toHaveBeenCalledTimes(1);
   });
 });
