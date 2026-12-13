@@ -1,17 +1,10 @@
-import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { createInterface } from "node:readline";
-import path from "node:path";
 
 import { Execution } from "../models/execution.model";
 
-import {
-  parseExecutionResult,
-  validateExecutionResult,
-  type EngineExecutionResult
-} from "../utils/execution-result.parser";
+import { EngineProcessRunner, type ProcessRunner } from "../process/engine-process.runner";
 
-const PROJECT_ROOT = path.resolve(__dirname, "../../../..");
+import { ProcessCleanupError } from "../process/process-cleanup.error";
 
 const FEATURES = new Map<string, string>([
   ["login", "scenarios/login.md"],
@@ -23,14 +16,25 @@ export class ExecutionService {
   private readonly executions = new Map<string, Execution>();
   private readonly queue: string[] = [];
   private running = false;
+  private blocked = false;
+
+  constructor(private readonly processRunner: ProcessRunner = new EngineProcessRunner()) {}
 
   supportsFeature(feature: string): boolean {
     return FEATURES.has(feature);
   }
 
+  isBlocked(): boolean {
+    return this.blocked;
+  }
+
   createExecution(feature: string): Execution {
     if (!this.supportsFeature(feature)) {
       throw new Error("Unknown feature");
+    }
+
+    if (this.blocked) {
+      throw new Error("Execution queue is blocked due to failed process cleanup");
     }
 
     const execution: Execution = {
@@ -54,12 +58,12 @@ export class ExecutionService {
   }
 
   private async processQueue(): Promise<void> {
-    if (this.running) return;
+    if (this.running || this.blocked) return;
 
     this.running = true;
 
     try {
-      while (this.queue.length > 0) {
+      while (this.queue.length > 0 && !this.blocked) {
         const id = this.queue.shift();
 
         if (!id) continue;
@@ -75,6 +79,25 @@ export class ExecutionService {
     }
   }
 
+  private blockQueue(): void {
+    this.blocked = true;
+
+    while (this.queue.length > 0) {
+      const id = this.queue.shift();
+
+      if (!id) continue;
+
+      const execution = this.executions.get(id);
+
+      if (!execution) continue;
+
+      execution.status = "error";
+      execution.error = "Execution cancelled due to failed process cleanup";
+
+      execution.finishedAt = new Date().toISOString();
+    }
+  }
+
   private async execute(execution: Execution): Promise<void> {
     execution.status = "running";
     execution.startedAt = new Date().toISOString();
@@ -86,7 +109,7 @@ export class ExecutionService {
         throw new Error("Unknown feature");
       }
 
-      const result = await this.runProcess(scenarioPath);
+      const result = await this.processRunner.run(scenarioPath);
 
       execution.status = "completed";
       execution.result = result.result;
@@ -94,86 +117,12 @@ export class ExecutionService {
     } catch (error) {
       execution.status = "error";
       execution.error = error instanceof Error ? error.message : "Unknown execution error";
+
+      if (error instanceof ProcessCleanupError) {
+        this.blockQueue();
+      }
     } finally {
       execution.finishedAt = new Date().toISOString();
     }
-  }
-
-  private runProcess(scenarioPath: string): Promise<EngineExecutionResult> {
-    return new Promise((resolve, reject) => {
-      const child = spawn(
-        "npm",
-        ["run", "testorchestra", "--", "run", scenarioPath, "--report", "db"],
-        {
-          cwd: PROJECT_ROOT,
-          shell: false,
-          env: {
-            ...process.env,
-            CI: "true"
-          },
-          stdio: ["ignore", "pipe", "inherit"]
-        }
-      );
-
-      let executionResult: EngineExecutionResult | undefined;
-      let parsingError: Error | undefined;
-
-      const stdout = createInterface({
-        input: child.stdout,
-        crlfDelay: Infinity
-      });
-
-      stdout.on("line", line => {
-        console.log(line);
-
-        if (parsingError) return;
-
-        try {
-          const result = parseExecutionResult(line);
-
-          if (!result) return;
-
-          if (executionResult) {
-            throw new Error("Engine returned multiple execution results");
-          }
-
-          executionResult = result;
-        } catch (error) {
-          parsingError =
-            error instanceof Error ? error : new Error("Unknown execution result parsing error");
-        }
-      });
-
-      child.stdout.on("error", error => {
-        parsingError ??= error;
-      });
-
-      child.once("error", error => {
-        stdout.close();
-        reject(error);
-      });
-
-      child.once("close", (code, signal) => {
-        stdout.close();
-
-        if (code === null) {
-          reject(new Error(`Engine terminated by signal ${signal}`));
-          return;
-        }
-
-        if (parsingError) {
-          reject(parsingError);
-          return;
-        }
-
-        try {
-          const result = validateExecutionResult(code, executionResult);
-
-          resolve(result);
-        } catch (error) {
-          reject(error);
-        }
-      });
-    });
   }
 }

@@ -1,41 +1,57 @@
 import { Router } from "express";
+
 import { ExecutionService } from "../services/execution.service";
 
-export const executionsRouter = Router();
+export function createExecutionsRouter(
+  executionService: ExecutionService = new ExecutionService()
+): Router {
+  const router = Router();
 
-const executionService = new ExecutionService();
+  router.post("/", (req, res) => {
+    const feature = req.body?.feature;
 
-executionsRouter.post("/", (req, res) => {
-  const feature = req.body?.feature;
+    if (typeof feature !== "string" || !feature.trim()) {
+      res.status(400).json({
+        error: "Feature is required"
+      });
 
-  if (typeof feature !== "string" || !feature.trim()) {
-    res.status(400).json({
-      error: "Feature is required"
-    });
-    return;
-  }
+      return;
+    }
 
-  if (!executionService.supportsFeature(feature)) {
-    res.status(400).json({
-      error: "Unknown feature"
-    });
-    return;
-  }
+    if (!executionService.supportsFeature(feature)) {
+      res.status(400).json({
+        error: "Unknown feature"
+      });
 
-  const execution = executionService.createExecution(feature);
+      return;
+    }
 
-  res.status(202).json(execution);
-});
+    if (executionService.isBlocked()) {
+      res.status(503).json({
+        error: "Execution queue is blocked due to failed process cleanup"
+      });
 
-executionsRouter.get("/:id", (req, res) => {
-  const execution = executionService.getExecution(req.params.id);
+      return;
+    }
 
-  if (!execution) {
-    res.status(404).json({
-      error: "Execution not found"
-    });
-    return;
-  }
+    const execution = executionService.createExecution(feature);
 
-  res.json(execution);
-});
+    res.status(202).json(execution);
+  });
+
+  router.get("/:id", (req, res) => {
+    const execution = executionService.getExecution(req.params.id);
+
+    if (!execution) {
+      res.status(404).json({
+        error: "Execution not found"
+      });
+
+      return;
+    }
+
+    res.json(execution);
+  });
+
+  return router;
+}
