@@ -15,7 +15,6 @@ const FEATURES = new Map<string, string>([
 export class ExecutionService {
   private readonly executions = new Map<string, Execution>();
   private readonly queue: string[] = [];
-
   private running = false;
   private blocked = false;
 
@@ -55,7 +54,6 @@ export class ExecutionService {
 
   getExecution(id: string): Execution | undefined {
     const execution = this.executions.get(id);
-
     return execution ? { ...execution } : undefined;
   }
 
@@ -118,7 +116,6 @@ export class ExecutionService {
       execution.runId = result.runId;
     } catch (error) {
       execution.status = "error";
-
       execution.error = error instanceof Error ? error.message : "Unknown execution error";
 
       if (error instanceof ProcessCleanupError) {

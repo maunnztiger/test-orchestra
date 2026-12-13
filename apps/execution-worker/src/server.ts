@@ -11,7 +11,6 @@ const app = express();
 
 const PORT = Number(process.env.WORKER_PORT ?? 3001);
 const HOST = process.env.WORKER_HOST ?? "127.0.0.1";
-
 const verificationMode = process.env.EXECUTION_PROCESS_VERIFICATION ?? "false";
 
 if (verificationMode !== "true" && verificationMode !== "false") {

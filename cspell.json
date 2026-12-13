@@ -16,7 +16,11 @@
     "github",
     "confluence",
     "Pids",
-    "unstub"
+    "unstub",
+    "Projekt",
+    "Testarchitektur",
+    "Zukunft",
+    "Qualität"
   ],
   "ignorePaths": [
     "**/node_modules/**",
