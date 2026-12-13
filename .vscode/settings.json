@@ -3,26 +3,52 @@
   "typescript.tsdk": "node_modules/typescript/lib",
   "typescript.enablePromptUseWorkspaceTsdk": true,
   "typescript.preferences.importModuleSpecifier": "shortest",
-  // Pfade auflösen (damit tsconfig-paths + absolute Imports funktionieren)
+
+  // --- Pfadauflösung ---
   "path-intellisense.mappings": {
     "@": "${workspaceRoot}/src"
   },
+
   // --- Editor ---
   "editor.tabSize": 2,
   "editor.insertSpaces": true,
   "editor.detectIndentation": false,
-  "editor.formatOnSave": true,
-  // Formatierer für TS/JS → Prettier
-  "editor.defaultFormatter": "vscode.json-language-features",
+  "editor.formatOnSave": false,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "never",
+    "source.fixAll.eslint": "never"
+  },
+
+  // --- AutoSave ---
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000,
+
+  // --- Sprachspezifische Formatierer ---
+  "[json]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
   // --- Prettier ---
   "prettier.printWidth": 100,
   "prettier.singleQuote": true,
   "prettier.trailingComma": "all",
   "prettier.arrowParens": "avoid",
+
   // --- Playwright Integration ---
   "playwright.testing.autoRunTests": "off",
   "playwright.reuseBrowser": true,
   "playwright.trace.showAttachments": true,
+
   // --- Explorer ---
   "files.exclude": {
     "**/node_modules": true,
@@ -30,22 +56,29 @@
     "**/build": true,
     "**/.cache": true
   },
-  // --- Terminal in WSL ---
+
+  // --- Terminal unter Ubuntu ---
   "terminal.integrated.defaultProfile.linux": "bash",
   "terminal.integrated.env.linux": {
     "FORCE_COLOR": "1",
     "NODE_ENV": "development"
   },
-  // --- Jest/Testing (falls aktiviert) ---
+
+  // --- Testing ---
   "testing.automaticallyOpenPeekView": "never",
-  // --- IntelliSense / Vorschläge ---
+
+  // --- IntelliSense ---
   "editor.suggestSelection": "first",
   "editor.quickSuggestionsDelay": 0,
+
   // --- Git ---
   "git.autofetch": true,
+
   // --- Arbeitsumgebung ---
   "files.eol": "\n",
   "files.encoding": "utf8",
   "js/ts.tsdk.path": "node_modules/typescript/lib",
+
+  // --- Spellchecker ---
   "cSpell.words": ["ABER", "customworld", "DANN", "GEGEBEN", "stepregistry", "WENN"]
 }

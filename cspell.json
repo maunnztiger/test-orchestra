@@ -14,7 +14,9 @@
     "dotenv",
     "xray",
     "github",
-    "confluence"
+    "confluence",
+    "Pids",
+    "unstub"
   ],
   "ignorePaths": [
     "**/node_modules/**",
